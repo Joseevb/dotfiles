@@ -48,23 +48,13 @@ install_packages() {
     git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
 }
 
-# Function to install Homebrew
-install_homebrew() {
-    if ! command -v brew &> /dev/null; then
-        echo "Installing Homebrew..."
-        /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+# Function to install mise
+install_mise() {
+    if ! command -v mise &> /dev/null; then
+        echo "Installing mise..."
+        curl https://mise.run | sh
     else
-        echo "Homebrew is already installed."
-    fi
-}
-
-# Function to install nvm
-install_nvm() {
-    if ! command -v nvm &> /dev/null; then
-        echo "Downloading and installing nvm"
-        curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
-    else
-        echo "nvm is already installed."
+        echo "mise is already installed."
     fi
 }
 
@@ -87,29 +77,6 @@ install_zsh_plugins() {
             git clone "${plugins[$plugin]}" "$ZSH_CUSTOM/plugins/$plugin"
         fi
     done
-}
-
-# Function to install SDKMAN
-install_sdkman() {
-    if [ ! -d "$HOME/.sdkman" ]; then
-        echo "Installing SDKMAN..."
-        curl -s "https://get.sdkman.io" | bash
-        source "$HOME/.sdkman/bin/sdkman-init.sh"
-    else
-        echo "SDKMAN is already installed."
-    fi
-}
-
-# Function to install Conda
-install_conda() {
-    if [ ! -d "$HOME/miniconda3" ]; then
-        echo "Installing Miniconda..."
-        curl -s -o ~/miniconda.sh https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
-        bash ~/miniconda.sh -b -p "$HOME/miniconda3"
-        rm ~/miniconda.sh
-    else
-        echo "Conda is already installed."
-    fi
 }
 
 # Function to install Yazi
@@ -136,10 +103,8 @@ cd cache
 echo "Welcome to the work environment setup script!"
 confirm "Install paru for package management?" && install_paru
 confirm "Install required packages?" && install_packages
-confirm "Install Homebrew?" && install_homebrew
+confirm "Install mise?" && install_mise
 confirm "Install zsh plugins?" && install_zsh_plugins
-confirm "Install SDKMAN?" && install_sdkman
-confirm "Install Conda?" && install_conda
 confirm "Install Yazi?" && install_yazi
 
 # Stow mandatory configs

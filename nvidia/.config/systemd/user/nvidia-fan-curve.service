@@ -1,0 +1,14 @@
+[Unit]
+Description=Aggressive NVIDIA GPU fan curve
+After=basic.target
+PartOf=default.target
+
+[Service]
+Type=simple
+Environment=DISPLAY=:1
+ExecStart=%h/.local/bin/nvidia-fan-curve
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

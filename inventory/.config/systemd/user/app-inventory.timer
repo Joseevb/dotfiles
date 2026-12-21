@@ -1,0 +1,9 @@
+[Unit]
+Description=Refresh installed software inventory hourly
+
+[Timer]
+OnCalendar=hourly
+Persistent=true
+
+[Install]
+WantedBy=timers.target

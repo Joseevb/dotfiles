@@ -1,0 +1,22 @@
+[Desktop Entry]
+Type=Application
+Name=Arke
+Comment=Browse and manage your files
+Comment[de]=Dateien durchsuchen und verwalten
+Comment[es]=Explora y administra tus archivos
+Comment[fr]=Parcourir et gérer vos fichiers
+Comment[it]=Esplora e gestisci i tuoi file
+Comment[ja]=ファイルを閲覧して管理します
+Comment[ko]=파일을 탐색하고 관리합니다
+Comment[pl]=Przeglądaj pliki i zarządzaj nimi
+Comment[pt_BR]=Navegue e gerencie seus arquivos
+Comment[ru]=Просмотр файлов и управление ими
+Comment[th]=เรียกดูและจัดการไฟล์ของคุณ
+Comment[uk]=Перегляд і керування файлами
+Comment[vi]=Duyệt và quản lý các tệp của bạn
+Comment[zh_CN]=浏览和管理文件
+Comment[zh_TW]=瀏覽與管理檔案
+Exec=/home/jose/.local/arke.app/bin/arke --background
+Icon=io.github.koimsurai.Arke
+Terminal=false
+X-GNOME-Autostart-enabled=true

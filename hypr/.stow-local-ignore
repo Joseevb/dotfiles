@@ -1,0 +1,5 @@
+.*\.conf$
+.*\.toml$
+^\.luarc\.json$
+^scripts$
+^(appearance|autostart|colors|environment|keybindings|monitors|programs)\.lua$

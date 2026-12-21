@@ -1,0 +1,6 @@
+[Unit]
+Description=Record installed software in dotfiles
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/app-inventory

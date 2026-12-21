@@ -1,0 +1,9 @@
+[Unit]
+Description=Refresh notification overlay when Caelestia changes
+
+[Path]
+PathChanged=/etc/xdg/quickshell/caelestia/services/NotifData.qml
+PathChanged=/etc/xdg/quickshell/caelestia/shell.qml
+
+[Install]
+WantedBy=default.target

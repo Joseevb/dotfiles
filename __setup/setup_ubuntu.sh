@@ -23,7 +23,7 @@ install_neovim() {
     curl -Lo ./nvim.appimage https://github.com/neovim/neovim/releases/latest/download/nvim.appimage
     chmod u+x ./nvim.appimage
     echo "Linking Neovim AppImage to /usr/local/bin..."
-    sudo ln -sf "$HOME/nvim.appimage" /usr/local/bin/nvim
+    sudo ln -sf "$PWD/nvim.appimage" /usr/local/bin/nvim
 
     if nvim --version &>/dev/null; then
         echo "Neovim installed successfully and is accessible with the 'nvim' command."
@@ -33,13 +33,13 @@ install_neovim() {
     fi
 }
 
-# Function to install Homebrew
-install_homebrew() {
-    if ! command -v brew &> /dev/null; then
-        echo "Installing Homebrew..."
-        /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+# Function to install mise
+install_mise() {
+    if ! command -v mise &> /dev/null; then
+        echo "Installing mise..."
+        curl https://mise.run | sh
     else
-        echo "Homebrew is already installed."
+        echo "mise is already installed."
     fi
 }
 
@@ -69,28 +69,13 @@ install_tmux() {
     fi
 }
 
-# Function to install nvm
-install_nvm() {
-    if ! command -v nvm &> /dev/null; then
-        echo "Downloading and installing nvm"
-        curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
+# Function to install uv
+install_uv() {
+    if ! command -v uv &> /dev/null; then
+        echo "Installing uv..."
+        curl -LsSf https://astral.sh/uv/install.sh | sh
     else
-        echo "nvm is already installed."
-    fi
-}
-
-# Function to install Python 3.13
-install_python() {
-    echo "Adding deadsnakes PPA..."
-    sudo add-apt-repository -y ppa:deadsnakes/ppa
-    sudo apt update
-    sudo apt install -y python3.13 python3.13-venv 
-
-    if python3.13 --version &>/dev/null; then
-        echo "Python 3.13 installed successfully."
-    else
-        echo "Failed to install Python 3.13."
-        exit 1
+        echo "uv is already installed."
     fi
 }
 
@@ -130,29 +115,6 @@ install_zsh_plugins() {
     done
 }
 
-# Function to install SDKMAN
-install_sdkman() {
-    if [ ! -d "$HOME/.sdkman" ]; then
-        echo "Installing SDKMAN..."
-        curl -s "https://get.sdkman.io" | bash
-        source "$HOME/.sdkman/bin/sdkman-init.sh"
-    else
-        echo "SDKMAN is already installed."
-    fi
-}
-
-# Function to install Conda
-install_conda() {
-    if [ ! -d "$HOME/miniconda3" ]; then
-        echo "Installing Miniconda..."
-        curl -s -o ~/miniconda.sh https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
-        bash ~/miniconda.sh -b -p "$HOME/miniconda3"
-        rm ~/miniconda.sh
-    else
-        echo "Conda is already installed."
-    fi
-}
-
 # Function to install Yazi
 install_yazi() {
     if ! command -v yazi &> /dev/null; then
@@ -179,15 +141,12 @@ cd cache
 echo "Welcome to the work environment setup script!"
 confirm "Install required packages?" && install_packages
 confirm "Install Neovim?" && install_neovim
-confirm "Install Homebrew?" && install_homebrew
+confirm "Install mise?" && install_mise
 confirm "Install fzf?" && install_fzf
 confirm "Install tmux?" && install_tmux
-confirm "Install nvm?" && install_nvm
-confirm "Install Python 3.13?" && install_python
+confirm "Install uv?" && install_uv
 confirm "Link bat?" && link_bat
 confirm "Install zsh plugins?" && install_zsh_plugins
-confirm "Install SDKMAN?" && install_sdkman
-confirm "Install Conda?" && install_conda
 confirm "Install Yazi?" && install_yazi
 
 # Stow mandatory configs

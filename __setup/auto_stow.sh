@@ -1,47 +1,30 @@
-#!/bin/bash
-
-# Directory containing all dotfiles
-DOTFILES_DIR="$HOME/dotfiles"  # Adjust this path to match your dotfiles location
-
-# Directories to exclude from stowing
-# Add any directories that shouldn't be stowed here
-EXCLUDE_DIRS=(
-    ".git"
-    "__setup"  # Your installation scripts directory
-)
-
-# Color codes for output
-GREEN='\033[0;32m'
-RED='\033[0;31m'
-NC='\033[0m' # No Color
-
-echo "🔍 Finding directories to stow..."
-
-# Build the find command with exclusions
-find_cmd="find \"$DOTFILES_DIR\" -mindepth 1 -maxdepth 1 -type d"
-for dir in "${EXCLUDE_DIRS[@]}"; do
-    find_cmd+=" ! -name '$dir'"
-done
-find_cmd+=" -printf '%f\n'"
-
-# Get all directories except excluded ones
-dirs=$(eval "$find_cmd")
-
-# Counter for successful stows
-success_count=0
-
-for dir in $dirs; do
-    echo -e "\n${GREEN}📦 Stowing $dir...${NC}"
-    
-    # Try to stow the directory
-    if stow -v -R -t "$HOME" "$dir" 2>/tmp/stow_error; then
-        echo -e "${GREEN}✓ Successfully stowed $dir${NC}"
-        ((success_count++))
-    else
-        # If stow failed, show the error
-        echo -e "${RED}✗ Failed to stow $dir${NC}"
-        cat /tmp/stow_error
-    fi
-done
-
-echo -e "\n${GREEN}✨ Finished! Successfully stowed $success_count directories${NC}"
+#!/bin/sh
+set -eu
+repo=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+# Keep optional and legacy packages out of the current desktop profile.
+packages="autostart bat caelestia foot
+inventory notification-icons kitty mimeapps.list mise nvidia nvim nvim-mini prettierd qt5ct qt6ct
+scripts starship sway swaync tmux uwsm wofi xdg-desktop-portal xsettingsd yazi"
+apply_profile() {
+    stow -d "$repo" -t "$HOME" "$@" $packages
+    # Link individual files so ignored state and legacy files stay out.
+    stow -d "$repo" -t "$HOME" "$@" --no-folding btop fastfetch fish gtk-3.0 gtk-4.0 hypr
+}
+apply_profile -n
+case "${1-}" in
+    --dry-run|-n) exit 0 ;;
+    '')
+        apply_profile
+        # Caelestia replaces these files on theme changes. Seed missing files only.
+        defaults="$repo/__setup/theme-defaults"
+        for source in "$defaults"/.config/*/* "$defaults"/.config/*/*/*; do
+            [ -f "$source" ] || continue
+            target="$HOME/${source#"$defaults"/}"
+            if [ ! -e "$target" ] && [ ! -L "$target" ]; then
+                mkdir -p "$(dirname "$target")"
+                cp "$source" "$target"
+            fi
+        done
+        ;;
+    *) echo "Usage: $0 [--dry-run]" >&2; exit 2 ;;
+esac

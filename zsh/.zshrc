@@ -77,7 +77,7 @@ HIST_STAMPS="yyyy/mm/dd"
 # zsh-autoswitch-virtualenv: `git clone "https://github.com/MichaelAquilina/zsh-autoswitch-virtualenv.git" "$ZSH_CUSTOM/plugins/autoswitch_virtualenv"`
 # you-should-use: `git clone https://github.com/MichaelAquilina/zsh-you-should-use.git $ZSH_CUSTOM/plugins/you-should-use`
 # zsh-bat: `git clone https://github.com/fdellwing/zsh-bat.git $ZSH_CUSTOM/plugins/zsh-bat`
-plugins=(git copyfile copybuffer dirhistory zsh-autosuggestions zsh-syntax-highlighting autoswitch_virtualenv you-should-use zsh-bat)
+plugins=(git copybuffer dirhistory zsh-autosuggestions zsh-syntax-highlighting autoswitch_virtualenv you-should-use zsh-bat)
 
 source $ZSH/oh-my-zsh.sh
 
@@ -133,7 +133,6 @@ alias mvsc="mvn spring-boot:stop"
 
 alias lg="lazygit"
 
-alias cpf="copyfile"
 
 alias ldock="lazydocker"
 alias dcu="docker compose up"
@@ -185,23 +184,12 @@ export FZF_ALT_C_COMMAND="$FZF_DEFAULT_COMMAND --type d"
 # Mason bin
 export PATH="$HOME/.local/share/nvim/mason/bin:$PATH"
 
-# Zig bin
-export PATH="$HOME/.local/share/zig:$PATH"
-
 export PATH="$HOME/.local/bin/:$PATH"
 
-# JAVA
-export JAVA_HOME="$HOME/.sdkman/candidates/java/current"
-export PATH=$JAVA_HOME/bin:$PATH
 # export JDTLS_JVM_ARGS="-javaagent:$HOME/.local/share/nvim/mason/share/jdtls/lombok.jar"
 
 # Editor
 export EDITOR=nvim
-
-# Nvm
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
 
 # Others
 export PATH="$HOME/bin:$PATH"
@@ -223,8 +211,6 @@ function y() {
 # Prettierd
 export PRETTIERD_DEFAULT_CONFIG=~/.config/prettierd/.prettierrc.json
 
-# eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 fpath+=~/.zsh/completions
 
@@ -245,10 +231,6 @@ help() {
     "$@" --help 2>&1 | bathelp
 }
 
-# bun
-export BUN_INSTALL="$HOME/.bun"
-export PATH="$BUN_INSTALL/bin:$PATH"
-
 # pnpm
 export PNPM_HOME="/home/jose/.local/share/pnpm"
 case ":$PATH:" in
@@ -259,14 +241,13 @@ esac
 
 autoload -U compinit && compinit
 
-# bun completions
-[ -s "/home/jose/.bun/_bun" ] && source "/home/jose/.bun/_bun"
-
-#THIS MUST BE AT THE END OF THE FILE FOR SDKMAN TO WORK!!!
-export SDKMAN_DIR="$HOME/.sdkman"
-[[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]] && source "$HOME/.sdkman/bin/sdkman-init.sh"
+eval "$(mise activate zsh)"
 
 export PATH=$PATH:/home/jose/.spicetify
 
 # opencode
 export PATH=/home/jose/.opencode/bin:$PATH
+
+. "$HOME/.atuin/bin/env"
+
+eval "$(atuin init zsh)"

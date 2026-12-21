@@ -1,0 +1,49 @@
+#!/bin/sh
+set -eu
+
+export DISPLAY="${DISPLAY:-:1}"
+
+restore_auto() {
+    nvidia-settings -a '[gpu:0]/GPUFanControlState=0' >/dev/null 2>&1 || true
+}
+
+trap restore_auto EXIT INT TERM
+
+nvidia-settings -a '[gpu:0]/GPUFanControlState=1' >/dev/null
+last_speed=''
+
+while :; do
+    temperature="$(nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits | tr -d '[:space:]')"
+
+    case "$temperature" in
+        ''|*[!0-9]*) sleep 5; continue ;;
+        *) ;;
+    esac
+
+    if [ "$temperature" -ge 80 ]; then
+        speed=100
+    elif [ "$temperature" -ge 75 ]; then
+        speed=95
+    elif [ "$temperature" -ge 70 ]; then
+        speed=85
+    elif [ "$temperature" -ge 65 ]; then
+        speed=75
+    elif [ "$temperature" -ge 60 ]; then
+        speed=65
+    elif [ "$temperature" -ge 55 ]; then
+        speed=55
+    elif [ "$temperature" -ge 50 ]; then
+        speed=45
+    else
+        speed=35
+    fi
+
+    if [ "$speed" != "$last_speed" ]; then
+        nvidia-settings \
+            -a "[fan:0]/GPUTargetFanSpeed=$speed" \
+            -a "[fan:1]/GPUTargetFanSpeed=$speed" >/dev/null
+        last_speed="$speed"
+    fi
+
+    sleep 5
+done

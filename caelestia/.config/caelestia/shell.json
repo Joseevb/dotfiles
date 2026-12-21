@@ -108,16 +108,36 @@
             "workspaces": true
         },
         "showOnHover": true,
-        "status": {
-            "showAudio": true,
-            "showBattery": false,
-            "showBluetooth": true,
-            "showKbLayout": true,
-            "showLockStatus": true,
-            "showMicrophone": true,
-            "showNetwork": true,
-            "showWifi": true
-        },
+        "statusIcons": [
+            {
+                "enabled": true,
+                "id": "lockStatus"
+            },
+            {
+                "enabled": true,
+                "id": "audio"
+            },
+            {
+                "enabled": true,
+                "id": "microphone"
+            },
+            {
+                "enabled": true,
+                "id": "kbLayout"
+            },
+            {
+                "enabled": true,
+                "id": "network"
+            },
+            {
+                "enabled": true,
+                "id": "bluetooth"
+            },
+            {
+                "enabled": false,
+                "id": "battery"
+            }
+        ],
         "tray": {
             "background": false,
             "compact": true,
@@ -227,7 +247,7 @@
         "logo": ""
     },
     "launcher": {
-        "actionPrefix": "> ",
+        "actionPrefix": ">",
         "actions": [
             {
                 "command": [
@@ -422,7 +442,7 @@
     "services": {
         "audioIncrement": 0.1,
         "brightnessIncrement": 0.1,
-        "defaultPlayer": "Spotify",
+        "defaultPlayer": "Mozilla zen",
         "gpuType": "",
         "maxVolume": 1,
         "playerAliases": [
@@ -486,10 +506,12 @@
             "provider": [
                 {
                     "displayName": "Wireguard (Your VPN)",
+                    "id": "vpn-mt7cr2b5-65y41",
                     "interface": "your-connection-name",
                     "name": "wireguard"
                 }
-            ]
+            ],
+            "selectedProvider": "vpn-mt7cr2b5-65y41"
         }
     }
 }

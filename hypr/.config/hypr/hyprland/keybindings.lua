@@ -13,7 +13,7 @@ return function(programs)
   hl.bind(mainMod .. ' + F', hl.dsp.window.fullscreen { action = 'toggle' })
 
   -- Clipboard manager
-  hl.bind(mainMod .. ' + V', hl.dsp.exec_cmd 'vicinae vicinae://extensions/vicinae/clipboard/history')
+  hl.bind(mainMod .. ' + V', hl.dsp.exec_cmd 'vicinae vicinae://launch/clipboard/history')
 
   -- Lock screen and shell drawers
   hl.bind(mainMod .. ' + CTRL + SHIFT + L', hl.dsp.exec_cmd 'hyprlock')

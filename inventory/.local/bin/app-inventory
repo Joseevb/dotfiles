@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Snapshot installed software using local metadata only."""
+import csv
+import os
+from pathlib import Path
+import subprocess
+from tempfile import NamedTemporaryFile
+
+home = Path.home()
+out = Path(__file__).resolve().parents[3] / "__setup/inventory/installed.tsv"
+out.parent.mkdir(parents=True, exist_ok=True)
+
+def lines(*args):
+    return subprocess.check_output(args, text=True, env={**os.environ, "LC_ALL": "C"}).splitlines()
+
+repos = {}
+for line in lines("pacman", "-Sl"):
+    repo, name, *_ = line.split()
+    repos.setdefault(name, repo)
+cache = Path(os.getenv("XDG_CACHE_HOME", home / ".cache")) / "paru/packages.aur"
+aur = set(cache.read_text().splitlines()) if cache.exists() else set()
+explicit = set(lines("pacman", "-Qqe"))
+rows = []
+for line in lines("pacman", "-Q"):
+    name, version = line.split()
+    source = repos.get(name, "AUR (cached)" if name in aur else "foreign/unknown")
+    rows.append(("pacman", name, version, source, "explicit" if name in explicit else "dependency"))
+
+from shutil import which
+if which("flatpak"):
+    for kind in ("app", "runtime"):
+        for line in lines("flatpak", "list", "--" + kind, "--columns=ref,version,origin,installation"):
+            ref, version, origin, scope = line.split("\t")
+            rows.append(("flatpak", ref, version, origin, scope + " " + kind))
+
+for path in (home / "Applications").glob("*"):
+    if path.is_file():
+        with path.open("rb") as stream:
+            header = stream.read(11)
+        if header[8:] in (b"AI\x01", b"AI\x02") or path.suffix.lower() == ".appimage":
+            rows.append(("AppImage", path.name, "", "unknown", "manual"))
+
+with NamedTemporaryFile(mode="w", dir=out.parent, delete=False) as tmp:
+    writer = csv.writer(tmp, delimiter="\t", lineterminator="\n")
+    writer.writerow(("manager", "package", "version", "update source", "type"))
+    writer.writerows(sorted(rows))
+os.replace(tmp.name, out)
+print(f"{len(rows)} entries written to {out}")

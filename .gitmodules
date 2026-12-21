@@ -1,3 +1,7 @@
-[submodule "waybar/.config/waybar/scripts/waybar/.config/waybar/tools/wttrbar"]
-	path = waybar/.config/waybar/scripts/waybar/.config/waybar/tools/wttrbar
-	url = https://github.com/bjesus/wttrbar.git
+[submodule "kitty/.config/kitty/kitty-scrollback.nvim"]
+	path = kitty/.config/kitty/kitty-scrollback.nvim
+	url = https://github.com/mikesmithgh/kitty-scrollback.nvim.git
+
+[submodule "nvim/.config/nvim"]
+	path = nvim/.config/nvim
+	url = https://github.com/Joseevb/nvim.git

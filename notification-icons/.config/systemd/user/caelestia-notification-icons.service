@@ -1,0 +1,9 @@
+[Unit]
+Description=Build Caelestia notification icon overlay
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/caelestia-notification-icons
+
+[Install]
+WantedBy=default.target

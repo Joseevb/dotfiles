@@ -18,7 +18,7 @@ return function(programs)
       '/usr/bin/hyprland-per-window-layout',
       '/usr/lib/kdeconnectd',
       '~/.local/bin/agent-idle-inhibit.sh',
-      'sleep 10 && bitwarden-desktop',
+      '/usr/bin/bitwarden-desktop',
     }
 
     for _, command in ipairs(commands) do

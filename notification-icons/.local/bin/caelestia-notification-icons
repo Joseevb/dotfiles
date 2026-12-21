@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Build a user overlay from the installed Caelestia shell."""
+from pathlib import Path
+import os
+import tempfile
+
+base = Path('/etc/xdg/quickshell/caelestia')
+dest = Path.home()/'.config/quickshell/caelestia'
+marker = dest/'.notification-icons'
+if dest.exists() and not marker.exists():
+    raise SystemExit(f'Refusing to overwrite {dest}')
+
+qml = (base/'services/NotifData.qml').read_text()
+def replace(old, new):
+    global qml
+    if qml.count(old) != 1:
+        raise SystemExit(f'Caelestia changed, review notification overlay: {old}')
+    qml = qml.replace(old, new)
+
+helper = r'''
+    function validIcon(value: string): string {
+        const name = value.replace(/^file:\/\//, "").replace(/^image:\/\/icon\//, "");
+        return name && Quickshell.iconPath(name, true) ? name : "";
+    }
+
+    function resolveIcons(): void {
+        const app = appName.toLowerCase();
+        const papirus = "/usr/share/icons/Papirus/48x48/";
+        const desktop = DesktopEntries.heuristicLookup(hints?.["desktop-entry"] || app)?.icon;
+        const fallback = validIcon(desktop || "") || validIcon(app)
+            || (app === "helium" ? validIcon("helium-browser") : "")
+            || (app === "nohang" ? validIcon(papirus + "status/dialog-warning.svg") : "")
+            || validIcon(papirus + "apps/preferences-desktop-notification-bell.svg")
+            || validIcon("preferences-desktop-notification");
+        appIcon = validIcon(appIcon) || fallback;
+        if (image.startsWith("image://icon/")) {
+            const icon = validIcon(image);
+            // Cache temporary browser images through Caelestia's normal image loader.
+            image = icon.startsWith("/") ? "file://" + icon : icon ? Quickshell.iconPath(icon) : "";
+        } else if ((image.startsWith("/") || image.startsWith("file:///")) && !validIcon(image)) {
+            image = "";
+        }
+    }
+'''
+replace('    function maybeTriggerDummyImageLoader(): void {', helper + '''
+    function maybeTriggerDummyImageLoader(): void {
+        resolveIcons();''')
+replace('        if (!notification)\n            return;', '''        if (!notification) {
+            resolveIcons();
+            return;
+        }''')
+replace('        maybeTriggerDummyImageLoader();\n        expireTimeout', '        expireTimeout')
+replace('        hints = notification.hints;', '        hints = notification.hints;\n        maybeTriggerDummyImageLoader();')
+replace('            notif.appIcon = notif.notification.appIcon;', '            notif.appIcon = notif.notification.appIcon;\n            notif.resolveIcons();')
+replace('                onStatusChanged: tryCache()', '''                onStatusChanged: {
+                    if (status === Image.Error) {
+                        notif.image = "";
+                        notif.dummyImageLoader.active = false;
+                    } else tryCache();
+                }''')
+
+def write(path, data):
+    with tempfile.NamedTemporaryFile(dir=path.parent, mode='w', delete=False) as f:
+        f.write(data)
+    os.replace(f.name, path)
+
+(dest/'services').mkdir(parents=True, exist_ok=True)
+marker.touch()
+for folder in (base, base/'services'):
+    for src in folder.iterdir():
+        target = dest/src.relative_to(base)
+        if src in (base/'shell.qml', base/'services', base/'services/NotifData.qml'):
+            continue
+        if not target.is_symlink():
+            target.symlink_to(src)
+write(dest/'services/NotifData.qml', qml)
+write(dest/'shell.qml', (base/'shell.qml').read_text())

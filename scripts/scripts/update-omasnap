@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+source_dir="${XDG_CACHE_HOME:-$HOME/.cache}/omasnap"
+install_prefix="${OMASNAP_PREFIX:-$HOME/.local}"
+repository="https://github.com/tobi/omasnap.git"
+
+if [[ -d "$source_dir/.git" ]]; then
+    git -C "$source_dir" pull --ff-only
+else
+    git clone "$repository" "$source_dir"
+fi
+
+cmake -S "$source_dir" -B "$source_dir/build" -G Ninja \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX="$install_prefix"
+cmake --build "$source_dir/build" --parallel
+cmake --install "$source_dir/build"
+
+"$install_prefix/bin/omasnap" --version

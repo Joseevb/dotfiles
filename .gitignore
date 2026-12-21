@@ -1,2 +1,6 @@
 lazy-lock.json
 *Zone.Identifier
+
+# Local Fish state and backups
+/fish/.config/fish/fish_variables
+/fish/.config/fish/conf.d/*.bak

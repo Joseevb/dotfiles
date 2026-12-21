@@ -1,13 +1,78 @@
--- Hyprland 0.55+ native Lua config.
--- Legacy hyprlang config is kept in hyprland.old.conf.
+local home   = os.getenv("HOME")
+local hypr   = home .. "/.config/hypr"
+package.path = package.path .. ";" .. home .. "/.config/caelestia/?.lua"
 
-local colors = require 'hyprland/colors'
-local programs = require 'hyprland/programs'
+-- Create a file if it doesn't exist, optionally with initial content
+local function maybe_create(file, content)
+    local f = io.open(file)
 
-require 'hyprland/monitors'
-require 'hyprland/environment'
-require 'hyprland/appearance'(colors)
-require 'hyprland/input'
-require 'hyprland/autostart'(programs)
-require 'hyprland/keybindings'(programs)
-require 'hyprland/rules'
+    if f then
+        f:close()
+        return
+    end
+
+    f = io.open(file, "w")
+    if f then
+        if content then f:write(content) end
+        f:close()
+    end
+end
+
+-- Copy src to dst, but only if dst doesn't already exist
+local function maybe_copy(src, dst)
+    local out = io.open(dst)
+    if out then
+        out:close()
+        return
+    end
+
+    local input = io.open(src, "r")
+    if not input then return end
+
+    out = io.open(dst, "w")
+    if out then
+        out:write(input:read("*a"))
+        out:close()
+    end
+    input:close()
+end
+
+-- Maybe set current colours to defaults
+maybe_copy(hypr .. "/scheme/default.lua", hypr .. "/scheme/current.lua")
+
+-- User variables
+maybe_create(home .. "/.config/caelestia/hypr-vars.lua", "return {}\n")
+local overrides = require("hypr-vars")
+if type(overrides) == "table" then
+    local vars = require("variables")
+    for k, v in pairs(overrides) do
+        vars[k] = v
+    end
+end
+
+-- Default monitor conf
+hl.monitor({
+    output   = "",
+    mode     = "preferred",
+    position = "auto",
+    scale    = 1,
+})
+
+-- Configs
+require("hyprland.env")
+require("hyprland.general")
+require("hyprland.input")
+require("hyprland.misc")
+require("hyprland.animations")
+require("hyprland.decoration")
+require("hyprland.group")
+require("hyprland.execs")
+require("hyprland.rules")
+require("hyprland.gestures")
+require("hyprland.keybinds")
+
+-- User configs
+maybe_create(home .. "/.config/caelestia/hypr-user.lua")
+require("hypr-user")
+
+hl.bind("CTRL + SHIFT + 2", hl.dsp.global("com.t3tools.T3Code:capture-window"))
